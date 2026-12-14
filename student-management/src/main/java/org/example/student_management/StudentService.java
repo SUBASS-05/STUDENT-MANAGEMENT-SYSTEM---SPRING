@@ -1,5 +1,6 @@
 package org.example.student_management;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -25,13 +26,16 @@ public class StudentService {
     }
 
     public Student getStudentById(Integer id){
+
         return studentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("student id not found;"));
+                .orElseThrow(() -> new  StudentNotFoundException("student id not found"));
     }
 
     public Student updateStudentDep(Integer id, Student updatedStudent){
+
         Student existingStudent = studentRepository.findById(id)
                 .orElseThrow(() ->new RuntimeException("student not found"));
+
         existingStudent.setName(updatedStudent.getName());
         existingStudent.setDep(updatedStudent.getDep());
         return studentRepository.save(existingStudent);

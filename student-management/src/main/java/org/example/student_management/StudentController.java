@@ -1,5 +1,8 @@
 package org.example.student_management;
 
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,7 +21,7 @@ public class StudentController {
     }
 
     @PostMapping("/addstudent")
-    public Student addStudent(@RequestBody Student student){
+    public Student addStudent( @Valid @RequestBody Student student){
         return studentService.addStudent(student);
     }
 
@@ -37,5 +40,8 @@ public class StudentController {
         studentService.deleteStudent(id);
         return "student deleted successfully";
     }
+
+    //  local exception handling
+
 }
 
