@@ -1,5 +1,7 @@
 package org.example.student_management;
 
+import org.example.student_management.dto.StudentRequestDTO;
+import org.example.student_management.dto.StudentResponseDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -10,35 +12,69 @@ public class StudentService {
 
     private final StudentRepository studentRepository;
 
+    public Student ConvertToEntity(StudentRequestDTO requestDTO){
+        Student student = new Student();
+        student.setName(requestDTO.getName());
+        student.setEmail(requestDTO.getEmail());
+        student.setPhone_num(requestDTO.getPhone_num());
+        student.setDep(requestDTO.getDep());
+        student.setAge(requestDTO.getAge());
+        return student;
+    }
+
+    private StudentResponseDTO ConvertToResponseDTO(Student student){
+        return new StudentResponseDTO(
+                student.getId(),
+                student.getName(),
+                student.getDep(),
+                student.getEmail(),
+                student.getPhone_num(),
+                student.getAge()
+
+        );
+    }
     public StudentService(StudentRepository studentRepository){
         this.studentRepository = studentRepository;
     }
 
-    public Student addStudent(Student student) {
+    public StudentResponseDTO addStudent(StudentRequestDTO requestDTO) {
+
+        Student student = ConvertToEntity(requestDTO);
         if (student.getName() == null || student.getName().isBlank()) {
             throw new RuntimeException("student name is required");
         }
-        return studentRepository.save(student);
+        Student savedStudent = studentRepository.save(student);
+        return ConvertToResponseDTO(savedStudent);
     }
 
-    public List<Student> getAllStudent(){
-        return studentRepository.findAll();
+    public List<StudentResponseDTO> getAllStudent(){
+        List<Student> students = studentRepository.findAll();
+        return students.stream()
+                .map(this::ConvertToResponseDTO)
+                .toList();
     }
 
-    public Student getStudentById(Integer id){
+    public StudentResponseDTO getStudentById(Integer id){
 
-        return studentRepository.findById(id)
+        Student foundedstudent = studentRepository.findById(id)
                 .orElseThrow(() -> new  StudentNotFoundException("student id not found"));
+        return ConvertToResponseDTO(foundedstudent);
     }
 
-    public Student updateStudentDep(Integer id, Student updatedStudent){
+    public StudentResponseDTO updateStudent(Integer id, StudentRequestDTO requestDTO){
 
         Student existingStudent = studentRepository.findById(id)
                 .orElseThrow(() ->new RuntimeException("student not found"));
 
-        existingStudent.setName(updatedStudent.getName());
-        existingStudent.setDep(updatedStudent.getDep());
-        return studentRepository.save(existingStudent);
+        existingStudent.setName(requestDTO.getName());
+        existingStudent.setDep(requestDTO.getDep());
+        existingStudent.setEmail(requestDTO.getEmail());
+        existingStudent.setPhone_num(requestDTO.getPhone_num());
+        existingStudent.setAge(requestDTO.getAge());
+
+        Student updatedStudent = studentRepository.save(existingStudent);
+
+        return ConvertToResponseDTO(updatedStudent);
     }
 
     public void deleteStudent(Integer id){
